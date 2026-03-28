@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ella 💕</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0a0a;
+      color: white;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    /* ── START SCREEN ── */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, #1a0a10 0%, #0a0a0a 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      cursor: pointer;
+    }
+
+    #start-screen .ring {
+      font-size: 5rem;
+      margin-bottom: 1.5rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    #start-screen h1 {
+      font-size: 4rem;
+      font-weight: normal;
+      letter-spacing: 0.5em;
+      color: #e8b4b8;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    #start-screen .tagline {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+
+    #start-screen .tap-hint {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.2em;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.12); opacity: 0.85; }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ── SLIDESHOW ── */
+    #slideshow {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: #0a0a0a;
+      cursor: pointer;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+
+    .slide.active { opacity: 1; }
+
+    .slide img {
+      max-width: 100vw;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .slide video {
+      max-width: 100vw;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    /* Vignette overlay */
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
+      pointer-events: none;
+    }
+
+    /* ── CAPTION ── */
+    .caption {
+      position: absolute;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 10px 28px;
+      border-radius: 40px;
+      font-size: 1.05rem;
+      color: #f5d5d8;
+      letter-spacing: 0.04em;
+      text-align: center;
+      max-width: 80vw;
+      border: 1px solid rgba(232, 180, 184, 0.25);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #c9829a, #e8b4b8, #c9829a);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      z-index: 500;
+      transition: width 0.08s linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── SLIDE COUNTER ── */
+    #counter {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      color: rgba(255,255,255,0.2);
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      z-index: 500;
+      font-family: 'Helvetica Neue', sans-serif;
+    }
+
+    /* ── DATE LABEL ── */
+    #date-label {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      color: rgba(255,255,255,0.15);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      z-index: 500;
+      font-family: 'Helvetica Neue', sans-serif;
+    }
+
+    /* ── PROPOSAL SCREEN ── */
+    #proposal-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, #160810 0%, #0a0a0a 70%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem;
+      opacity: 0;
+      transition: opacity 2.5s ease;
+      z-index: 900;
+    }
+
+    #proposal-screen.visible { opacity: 1; }
+
+    #proposal-screen .ring-big {
+      font-size: 6rem;
+      margin-bottom: 2.5rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-18px); }
+    }
+
+    #proposal-screen h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: normal;
+      color: #e8b4b8;
+      line-height: 1.55;
+      margin-bottom: 2rem;
+      letter-spacing: 0.03em;
+    }
+
+    #proposal-screen p {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: rgba(255,255,255,0.45);
+      max-width: 560px;
+      line-height: 2;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── FALLING HEARTS ── */
+    .falling-heart {
+      position: fixed;
+      top: -60px;
+      font-size: 1.4rem;
+      animation: fall linear forwards;
+      z-index: 950;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    @keyframes fall {
+      0% { top: -60px; opacity: 0.9; }
+      80% { opacity: 0.7; }
+      100% { top: 110vh; opacity: 0; }
+    }
+
+    /* ── MUSIC NOTE ── */
+    #music-note {
+      position: fixed;
+      bottom: 16px;
+      left: 20px;
+      color: rgba(255,255,255,0.12);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      z-index: 500;
+      font-family: 'Helvetica Neue', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── START SCREEN ── -->
+  <div id="start-screen" onclick="startShow()">
+    <div class="ring">💕</div>
+    <h1>Ella</h1>
+    <div class="tagline">A love story</div>
+    <div class="tap-hint">tap anywhere to begin</div>
+  </div>
+
+  <!-- ── SLIDESHOW ── -->
+  <div id="slideshow"></div>
+
+  <!-- ── HUD ── -->
+  <div id="progress-bar"></div>
+  <div id="counter"></div>
+  <div id="date-label"></div>
+  <div id="music-note">♫ A Thousand Years</div>
+
+  <!-- ── PROPOSAL ── -->
+  <div id="proposal-screen">
+    <div class="ring-big">💍</div>
+    <h1>Ella, you are my forever.<br>Will you marry me?</h1>
+    <p>From the moment I met you, I knew.<br>Every memory, every laugh, every adventure —<br>it all led me to this moment.</p>
+  </div>
+
+  <!-- ── AUDIO ── -->
+  <audio id="bg-music">
+    <source src="song.mp4" type="audio/mpeg">
+  </audio>
+  <audio id="bg-music-2">
+    <source src="song2.m4a" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // ── SLIDE DATA (chronological) ──
+    const slides = [
+      // Dec 2023
+      { file: "IMG-20231203-WA0002.jpg", type: "img", caption: "Where it all began... ✨", date: "Dec 2023", duration: 5500 },
+      { file: "VID-20231203-WA0006.mp4",  type: "vid", caption: "The very start of us",       date: "Dec 2023" },
+
+      // Feb 2024
+      { file: "VID-20240205-WA0002.mp4",  type: "vid", caption: "You had me from the start",  date: "Feb 2024" },
+      { file: "IMG-20240211-WA0002.jpg",  type: "img", caption: "Still couldn't stop smiling 😊", date: "Feb 2024", duration: 5000 },
+
+      // May 2024
+      { file: "IMG-20240525-WA0009.jpg",  type: "img", caption: "You light up every room",   date: "May 2024", duration: 5000 },
+
+      // Jun 2024
+      { file: "IMG-20240618-WA0017 (2).jpg", type: "img", caption: "You make everything attractive", date: "Jun 2024", duration: 5000 },
+      //{ file: "IMG-20240618-WA0017.jpg",  type: "img", caption: "You light up every room 🌟", date: "Jun 2024", duration: 5000 },
+
+      // Sep 2024
+      { file: "IMG-20240921-WA0001.jpg",  type: "img", caption: "You make everything better", date: "Sep 2024", duration: 5000 },
+      { file: "IMG-20240921-WA0005.jpg",  type: "img", caption: "I love how you see the world", date: "Sep 2024", duration: 5000 },
+      { file: "IMG-20240921-WA0040.jpg",  type: "img", caption: "Ife mi", date: "Sep 2024", duration: 5000 },
+      { file: "IMG-20240921-WA0049.jpg",  type: "img", caption: "Every day better than the last", date: "Sep 2024", duration: 5000 },
+      { file: "IMG-20240921-WA0077.jpg",  type: "img", caption: "My favourite person 🥰",      date: "Sep 2024", duration: 5000 },
+
+      // Oct 2024
+      { file: "IMG-20241006-WA0043.jpg",  type: "img", caption: "You are really Jehovah's blessing in my life", date: "Oct 2024", duration: 5000 },
+
+      // Jan 2025
+      { file: "IMG-20250111-WA0200.jpg",  type: "img", caption: "AMaking memories that last forever", date: "Jan 2025", duration: 5000 },
+      { file: "IMG-20250117-WA0048.jpg",  type: "img", caption: "You make ordinary days extraordinary", date: "Jan 2025", duration: 5000 },
+      { file: "IMG-20250117-WA0061.jpg",  type: "img", caption: "My heart is so full 💛",      date: "Jan 2025", duration: 5000 },
+      { file: "IMG-20250118-WA0002.jpg",  type: "img", caption: "I choose you, every single day", date: "Jan 2025", duration: 5000 },
+      { file: "IMG-20250118-WA0013.jpg",  type: "img", caption: "The way you smile…",          date: "Jan 2025", duration: 5000 },
+      { file: "IMG-20250118-WA0018 (2).jpg", type: "img", caption: "There is nowhere I'd rather be", date: "Jan 2025", duration: 5000 },
+      { file: "IMG-20250118-WA0018.jpg",  type: "img", caption: "You are home to me",          date: "Jan 2025", duration: 5000 },
+      { file: "VID-20250118-WA0094.mp4",  type: "vid", caption: "This is us 💕",               date: "Jan 2025" },
+
+      // Apr 2025
+      { file: "IMG-20250412-WA0042.jpg",  type: "img", caption: "You bloom like spring 🌸",   date: "Apr 2025", duration: 5000 },
+
+      // Jun 2025 — Jun 1
+      { file: "IMG-20250601-WA0024.jpg",  type: "img", caption: "Ella and a Fan",        date: "Jun 2025", duration: 5000 },
+
+      // Jun 2025 — Jun 2
+      { file: "IMG-20250602-WA0009.jpg",  type: "img", caption: "Side by side, always",        date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0011.jpg",  type: "img", caption: "Every laugh we've shared",    date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0051.jpg",  type: "img", caption: "You make life beautiful",     date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0063.jpg",  type: "img", caption: "My greatest adventure",       date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0078.jpg",  type: "img", caption: "The joy you bring me",        date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0083.jpg",  type: "img", caption: "Forever isn't long enough",  date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0104.jpg",  type: "img", caption: "I fall more in love every day", date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0105.jpg",  type: "img", caption: "You are everything to me",   date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0112.jpg",  type: "img", caption: "Perfect in every way",        date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0117.jpg",  type: "img", caption: "My heart, my home 🏡",        date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0128.jpg",  type: "img", caption: "The best kind of life",       date: "Jun 2025", duration: 4500 },
+      { file: "VID-20250602-WA0156.mp4",  type: "vid", caption: "Moments I never want to forget", date: "Jun 2025" },
+      { file: "IMG-20250602-WA0180.jpg",  type: "img", caption: "You and me against the world", date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0209.jpg",  type: "img", caption: "Memories written in my soul", date: "Jun 2025", duration: 4500 },
+      { file: "VID-20250602-WA0214.mp4",  type: "vid", caption: "Us, in our element 🌊",        date: "Jun 2025" },
+      { file: "IMG-20250602-WA0216.jpg",  type: "img", caption: "So lucky to call you mine",  date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250602-WA0220.jpg",  type: "img", caption: "Love looks like this 💞",     date: "Jun 2025", duration: 4500 },
+      { file: "VID-20250602-WA0227.mp4",  type: "vid", caption: "These are the days I'll treasure", date: "Jun 2025" },
+      { file: "VID-20250602-WA0237.mp4",  type: "vid", caption: "Time stands still with you", date: "Jun 2025" },
+
+      // Jun 4
+      { file: "IMG-20250604-WA0026.jpg",  type: "img", caption: "Every picture tells our story", date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250604-WA0080.jpg",  type: "img", caption: "My favourite view — you",    date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250604-WA0095.jpg",  type: "img", caption: "Endlessly, completely yours", date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250604-WA0122.jpg",  type: "img", caption: "I've loved every moment",    date: "Jun 2025", duration: 4500 },
+
+      // Jun 6
+      { file: "IMG-20250606-WA0011.jpg",  type: "img", caption: "A love like ours is rare",   date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250606-WA0026.jpg",  type: "img", caption: "You make me better",         date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250606-WA0182.jpg",  type: "img", caption: "Grateful every single day",  date: "Jun 2025", duration: 4500 },
+      { file: "IMG-20250606-WA0196.jpg",  type: "img", caption: "This smile — my whole world 🌍", date: "Jun 2025", duration: 5000 },
+
+      // Jul 2025
+      { file: "IMG-20250713-WA0046.jpg",  type: "img", caption: "Our love just keeps growing", date: "Jul 2025", duration: 5000 },
+      { file: "IMG-20250713-WA0047.jpg",  type: "img", caption: "I want this forever",         date: "Jul 2025", duration: 5000 },
+      { file: "VID-20250726-WA0023.mp4",  type: "vid", caption: "This is what I want for always", date: "Jul 2025" },
+      { file: "IMG-20250726-WA0034.jpg",  type: "img", caption: "Every day is a gift with you", date: "Jul 2025", duration: 5000 },
+      { file: "VID-20250726-WA0074.mp4",  type: "vid", caption: "You are my greatest blessing 🙏", date: "Jul 2025" },
+      { file: "VID-20250726-WA0082.mp4",  type: "vid", caption: "Us — always and forever",    date: "Jul 2025" },
+      { file: "IMG-20250727-WA0088.jpg",  type: "img", caption: "A love worth a thousand years", date: "Jul 2025", duration: 5500 },
+
+      // Oct 2025
+      { file: "IMG-20251021-WA0002.jpg",  type: "img", caption: "Still falling for you 💫",   date: "Oct 2025", duration: 5500 },
+
+      // Dec 2025
+      { file: "IMG-20251228-WA0066.jpg",  type: "img", caption: "And now… the best is yet to come", date: "Dec 2025", duration: 7000 },
+    ];
+
+    // ── STATE ──
+    let current = 0;
+    let slideTimer = null;
+    let progressInterval = null;
+    let progressStart = 0;
+    let progressDuration = 0;
+    const music  = document.getElementById('bg-music');
+    const music2 = document.getElementById('bg-music-2');
+    let slidesBuilt = false;
+
+    // When song 1 ends, play song 2 (and loop song 2)
+    music.addEventListener('ended', () => {
+      music2.volume = music.volume;
+      music2.loop = true;
+      music2.play().catch(() => {});
+    });
+
+    // ── START ──
+    function startShow() {
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('slideshow').style.display = 'block';
+
+      music.volume = 0.75;
+      music.play().catch(() => {});
+
+      if (!slidesBuilt) { buildSlides(); slidesBuilt = true; }
+      showSlide(0);
+    }
+
+    // ── BUILD DOM ──
+    function buildSlides() {
+      const container = document.getElementById('slideshow');
+      slides.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'slide';
+        div.id = 'slide-' + i;
+
+        if (s.type === 'img') {
+          const img = document.createElement('img');
+          img.src = s.file;
+          img.draggable = false;
+          div.appendChild(img);
+        } else {
+          const vid = document.createElement('video');
+          vid.src = s.file;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = 'metadata';
+          vid.id = 'vid-' + i;
+          div.appendChild(vid);
+        }
+
+        const cap = document.createElement('div');
+        cap.className = 'caption';
+        cap.textContent = s.caption;
+        div.appendChild(cap);
+
+        container.appendChild(div);
+      });
+    }
+
+    // ── SHOW SLIDE ──
+    function showSlide(index) {
+      clearTimeout(slideTimer);
+      clearInterval(progressInterval);
+
+      // Stop all videos
+      document.querySelectorAll('video').forEach(v => { v.pause(); v.currentTime = 0; });
+
+      if (index >= slides.length) { showProposal(); return; }
+
+      // Deactivate previous
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+
+      current = index;
+      const s = slides[index];
+      const el = document.getElementById('slide-' + index);
+      el.classList.add('active');
+
+      // HUD
+      document.getElementById('counter').textContent = (index + 1) + ' / ' + slides.length;
+      document.getElementById('date-label').textContent = s.date || '';
+
+      if (s.type === 'vid') {
+        const vid = document.getElementById('vid-' + index);
+        vid.play();
+
+        vid.ontimeupdate = () => {
+          if (vid.duration) {
+            document.getElementById('progress-bar').style.width =
+              ((vid.currentTime / vid.duration) * 100) + '%';
+          }
+        };
+        vid.onended = () => showSlide(index + 1);
+
+      } else {
+        const dur = s.duration || 5000;
+        progressDuration = dur;
+        progressStart = Date.now();
+
+        progressInterval = setInterval(() => {
+          const pct = Math.min(((Date.now() - progressStart) / progressDuration) * 100, 100);
+          document.getElementById('progress-bar').style.width = pct + '%';
+        }, 50);
+
+        slideTimer = setTimeout(() => {
+          clearInterval(progressInterval);
+          showSlide(index + 1);
+        }, dur);
+      }
+    }
+
+    // ── PROPOSAL ──
+    function showProposal() {
+      document.getElementById('slideshow').style.display = 'none';
+      document.getElementById('progress-bar').style.display = 'none';
+      document.getElementById('counter').style.display = 'none';
+      document.getElementById('date-label').style.display = 'none';
+      document.getElementById('music-note').style.display = 'none';
+
+      const p = document.getElementById('proposal-screen');
+      p.style.display = 'flex';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => p.classList.add('visible'));
+      });
+
+      // Fade whichever song is currently playing
+      const activeSong = music2.currentTime > 0 ? music2 : music;
+      const fade = setInterval(() => {
+        if (activeSong.volume > 0.08) activeSong.volume = Math.max(0.08, activeSong.volume - 0.015);
+        else clearInterval(fade);
+      }, 300);
+
+      startFallingHearts();
+    }
+
+    function startFallingHearts() {
+      const pool = ['💕', '💖', '💗', '💓', '💞', '❤️', '🌹', '✨'];
+      const spawn = () => {
+        const h = document.createElement('div');
+        h.className = 'falling-heart';
+        h.textContent = pool[Math.floor(Math.random() * pool.length)];
+        h.style.left = (Math.random() * 98) + 'vw';
+        const dur = 4 + Math.random() * 5;
+        h.style.animationDuration = dur + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), dur * 1000 + 500);
+      };
+      // Initial burst
+      for (let i = 0; i < 6; i++) setTimeout(spawn, i * 200);
+      // Ongoing
+      setInterval(spawn, 500);
+    }
+
+    // ── KEYBOARD / CLICK NAVIGATION ──
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); showSlide(Math.max(0, current - 1)); }
+      if (e.key === 'Escape')     { showSlide(0); }
+    });
+
+    document.getElementById('slideshow').addEventListener('click', () => showSlide(current + 1));
+  </script>
+</body>
+</html>
