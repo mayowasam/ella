@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ella 💕</title>
+
+  <!-- Open Graph / link preview -->
+  <meta property="og:type"        content="website">
+  <meta property="og:url"         content="https://ella-snowy.vercel.app">
+  <meta property="og:title"       content="Ella 💕">
+  <meta property="og:description" content="A love story">
+  <meta property="og:image"       content="https://ella-snowy.vercel.app/IMG-20250727-WA0088.webp">
+  <meta name="twitter:card"       content="summary_large_image">
+  <meta name="twitter:image"      content="https://ella-snowy.vercel.app/IMG-20250727-WA0088.webp">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -245,6 +254,35 @@
       100% { top: 110vh; opacity: 0; }
     }
 
+    /* ── CONTROLS ── */
+    #controls {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      display: none;
+      gap: 10px;
+      z-index: 500;
+    }
+
+    .ctrl-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.5);
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      letter-spacing: 0.05em;
+      transition: background 0.2s, color 0.2s;
+      font-family: 'Helvetica Neue', sans-serif;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.85);
+    }
+
     /* ── MUSIC NOTE ── */
     #music-note {
       position: fixed;
@@ -282,6 +320,12 @@
     <div class="ring-big">💍</div>
     <h1>Ella, you are my forever.<br>Will you marry me?</h1>
     <p>From the moment I met you, I knew.<br>Every memory, every laugh, every adventure —<br>it all led me to this moment.</p>
+  </div>
+
+  <!-- ── CONTROLS ── -->
+  <div id="controls" style="display:none;flex-direction:row;">
+    <button class="ctrl-btn" id="btn-music"  onclick="toggleMusic()">♫ Music</button>
+    <button class="ctrl-btn" id="btn-slides" onclick="toggleSlides()">⏸ Pause</button>
   </div>
 
   <!-- ── AUDIO ── -->
@@ -411,7 +455,60 @@
       music.play().catch(() => {});
 
       if (!slidesBuilt) { buildSlides(); slidesBuilt = true; }
+      document.getElementById('controls').style.display = 'flex';
       showSlide(0);
+    }
+
+    // ── MUSIC TOGGLE ──
+    let musicMuted = false;
+    function toggleMusic() {
+      const active = music2.currentTime > 0 && !music2.paused ? music2 : music;
+      if (musicMuted) {
+        active.play().catch(() => {});
+        document.getElementById('btn-music').textContent = '♫ Music';
+      } else {
+        music.pause(); music2.pause();
+        document.getElementById('btn-music').textContent = '♪ Muted';
+      }
+      musicMuted = !musicMuted;
+    }
+
+    // ── SLIDES TOGGLE ──
+    let slidesPaused = false;
+    let pausedAt = 0;
+    function toggleSlides() {
+      const btn = document.getElementById('btn-slides');
+      const s = slides[current];
+      if (!slidesPaused) {
+        // Pause
+        clearTimeout(slideTimer);
+        clearInterval(progressInterval);
+        if (s.type === 'vid') {
+          document.getElementById('vid-' + current).pause();
+        } else {
+          pausedAt = Date.now() - progressStart;
+        }
+        btn.textContent = '▶ Resume';
+        slidesPaused = true;
+      } else {
+        // Resume
+        if (s.type === 'vid') {
+          document.getElementById('vid-' + current).play();
+        } else {
+          const remaining = (s.duration || 5000) - pausedAt;
+          progressStart = Date.now() - pausedAt;
+          progressInterval = setInterval(() => {
+            const pct = Math.min(((Date.now() - progressStart) / (s.duration || 5000)) * 100, 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+          }, 50);
+          slideTimer = setTimeout(() => {
+            clearInterval(progressInterval);
+            showSlide(current + 1);
+          }, remaining);
+        }
+        btn.textContent = '⏸ Pause';
+        slidesPaused = false;
+      }
     }
 
     // ── BUILD DOM ──
@@ -450,6 +547,8 @@
     function showSlide(index) {
       clearTimeout(slideTimer);
       clearInterval(progressInterval);
+      slidesPaused = false;
+      document.getElementById('btn-slides').textContent = '⏸ Pause';
 
       // Stop all videos
       document.querySelectorAll('video').forEach(v => { v.pause(); v.currentTime = 0; });
